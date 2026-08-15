@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد كلمات المرور الآمنة</title>
+    <!-- استخدام Tailwind CSS للتصميم السريع والجميل -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-slate-800 border border-slate-700 shadow-2xl rounded-2xl w-full max-w-md p-6 sm:p-8">
+        
+        <!-- عنوان الموقع -->
+        <div class="text-center mb-6">
+            <h1 class="text-2xl font-bold text-indigo-400 mb-1">
+                <i class="fa-solid fa-shield-halved ml-2"></i>مولد كلمات المرور
+            </h1>
+            <p class="text-slate-400 text-sm">أنشئ كلمات مرور قوية وآمنة لحساباتك بسهولة</p>
+        </div>
+
+        <!-- حقل عرض كلمة المرور وزر النسخ -->
+        <div class="relative mb-6">
+            <input type="text" id="passwordBox" readonly 
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 px-4 text-lg text-emerald-400 font-mono tracking-wider focus:outline-none focus:border-indigo-500">
+            
+            <button onclick="copyPassword()" title="نسخ" 
+                class="absolute left-2 top-1/2 -translate-y-1/2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg transition-all text-sm font-semibold flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-regular fa-copy"></i> نسخ
+            </button>
+        </div>
+
+        <!-- إعدادات التخصيص -->
+        <div class="space-y-4 mb-6">
+            <!-- شريط تحديد الطول -->
+            <div>
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="text-slate-300">طول كلمة المرور:</span>
+                    <span id="lengthVal" class="font-bold text-indigo-400">16</span>
+                </div>
+                <input type="range" id="lengthRange" min="8" max="32" value="16" 
+                    class="w-full accent-indigo-500 cursor-pointer">
+            </div>
+
+            <!-- خيارات الأحرف والرموز -->
+            <div class="space-y-2.5 pt-2 border-t border-slate-700">
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-slate-300 text-sm">أحرف كبيرة (A-Z)</span>
+                    <input type="checkbox" id="includeUppercase" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer">
+                </label>
+
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-slate-300 text-sm">أحرف صغيرة (a-z)</span>
+                    <input type="checkbox" id="includeLowercase" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer">
+                </label>
+
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-slate-300 text-sm">أرقام (0-9)</span>
+                    <input type="checkbox" id="includeNumbers" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer">
+                </label>
+
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-slate-300 text-sm">رموز خاصة (!@#$%^&*)</span>
+                    <input type="checkbox" id="includeSymbols" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer">
+                </label>
+            </div>
+        </div>
+
+        <!-- زر التوليد -->
+        <button onclick="generatePassword()" 
+            class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-rotate"></i> إنشاء كلمة مرور جديدة
+        </button>
+
+    </div>
+
+    <!-- كود الجافاسكريبت للتشغيل -->
+    <script>
+        const passwordBox = document.getElementById("passwordBox");
+        const lengthRange = document.getElementById("lengthRange");
+        const lengthVal = document.getElementById("lengthVal");
+        
+        const includeUppercase = document.getElementById("includeUppercase");
+        const includeLowercase = document.getElementById("includeLowercase");
+        const includeNumbers = document.getElementById("includeNumbers");
+        const includeSymbols = document.getElementById("includeSymbols");
+
+        const uppercaseChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const lowercaseChars = "abcdefghijklmnopqrstuvwxyz";
+        const numberChars = "0123456789";
+        const symbolChars = "!@#$%^&*()_+-=[]{}|;:,.<>?";
+
+        // تحديث قيمة الطول المعروضة عند تحريك الشريط
+        lengthRange.addEventListener("input", () => {
+            lengthVal.innerText = lengthRange.value;
+            generatePassword();
+        });
+
+        function generatePassword() {
+            let chars = "";
+            if (includeUppercase.checked) chars += uppercaseChars;
+            if (includeLowercase.checked) chars += lowercaseChars;
+            if (includeNumbers.checked) chars += numberChars;
+            if (includeSymbols.checked) chars += symbolChars;
+
+            // التأكد من اختيار خيار واحد على الأقل
+            if (chars === "") {
+                passwordBox.value = "الرجاء تحديد خيار واحد على الأقل!";
+                return;
+            }
+
+            let password = "";
+            const length = lengthRange.value;
+            for (let i = 0; i < length; i++) {
+                const randomIndex = Math.floor(Math.random() * chars.length);
+                password += chars[randomIndex];
+            }
+
+            passwordBox.value = password;
+        }
+
+        function copyPassword() {
+            if (!passwordBox.value || passwordBox.value.startsWith("الرجاء")) return;
+            
+            navigator.clipboard.writeText(passwordBox.value);
+            
+            // تأثير بصري بسيط عند النسخ
+            const copyBtn = event.currentTarget;
+            const originalHTML = copyBtn.innerHTML;
+            copyBtn.innerHTML = `<i class="fa-solid fa-check"></i> تم النسخ`;
+            copyBtn.classList.replace("bg-indigo-600", "bg-emerald-600");
+            
+            setTimeout(() => {
+                copyBtn.innerHTML = originalHTML;
+                copyBtn.classList.replace("bg-emerald-600", "bg-indigo-600");
+            }, 1500);
+        }
+
+        // توليد كلمة مرور أولية عند فتح الموقع
+        generatePassword();
+    </script>
+</body>
+</html>
